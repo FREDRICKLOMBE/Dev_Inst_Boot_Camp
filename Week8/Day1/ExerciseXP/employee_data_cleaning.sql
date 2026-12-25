@@ -149,6 +149,7 @@ DELETE FROM df_employee
 WHERE rowid NOT IN (SELECT MIN(rowid) FROM df_employee GROUP BY id);
 
 -- Final check: total_rows and unique_ids must be equal.
+-- Result: 7,787 rows and 7,787 unique ids.
 SELECT COUNT(*) AS total_rows, COUNT(DISTINCT id) AS unique_ids
 FROM df_employee;
 
@@ -158,11 +159,14 @@ FROM df_employee;
 -- "Today" means the latest month in the data.
 
 -- 3.1 All companies together.
+-- Result: 642 employees in January 2023.
 SELECT MAX(month_year) AS latest_month, COUNT(DISTINCT employee_id) AS employee_count
 FROM df_employee
 WHERE month_year = (SELECT MAX(month_year) FROM df_employee);
 
 -- 3.2 By company.
+-- Result: 20 companies. Largest: The Crossings at Falcon Point (107),
+-- Regional Hospital (82), The Terraces at Diamond Heights (75).
 SELECT company_name, COUNT(DISTINCT employee_id) AS employee_count
 FROM df_employee
 WHERE month_year = (SELECT MAX(month_year) FROM df_employee)
@@ -174,6 +178,7 @@ ORDER BY employee_count DESC, company_name;
 -- ============================================================
 
 -- 4.1 Employees in each city in the latest month, with a percentage.
+-- Result: Goiania 410 (63.86%), Brasilia 186 (28.97%), Palmas 46 (7.17%).
 SELECT
     company_city,
     COUNT(DISTINCT employee_id) AS employee_count,
@@ -184,12 +189,14 @@ GROUP BY company_city
 ORDER BY employee_count DESC;
 
 -- 4.2 Total employees each month.
+-- Result: from 518 in 2022-01 to 642 in 2023-01 (13 months).
 SELECT STRFTIME('%Y-%m', month_year) AS month, COUNT(DISTINCT employee_id) AS employee_count
 FROM df_employee
 GROUP BY month
 ORDER BY month;
 
 -- 4.3 Average number of employees per month.
+-- Result: 599.
 SELECT ROUND(AVG(employee_count), 2) AS avg_employees_per_month
 FROM (
     SELECT month_year, COUNT(DISTINCT employee_id) AS employee_count
@@ -202,6 +209,7 @@ FROM (
 -- ============================================================
 
 -- 5.1 Lowest and highest monthly number of employees, with the month.
+-- Result: minimum 518 in 2022-01, maximum 660 in 2022-11.
 WITH monthly AS (
     SELECT STRFTIME('%Y-%m', month_year) AS month, COUNT(DISTINCT employee_id) AS employee_count
     FROM df_employee
@@ -215,6 +223,9 @@ FROM monthly WHERE employee_count = (SELECT MAX(employee_count) FROM monthly);
 
 -- 5.2 Monthly average number of employees by function group.
 -- Dividing by all months also counts months where a group had nobody.
+-- Result: Professionals 253.08, Assistants 214.08, Administration 50.31,
+-- Production Supervisors 28.69, Machine Operators 19.69, Engineering 14.85,
+-- Trainees 12.15, Managers 6.15.
 SELECT
     function_group,
     ROUND(1.0 * COUNT(*) / (SELECT COUNT(DISTINCT month_year) FROM df_employee), 2) AS avg_employees_per_month
@@ -223,6 +234,7 @@ GROUP BY function_group
 ORDER BY avg_employees_per_month DESC;
 
 -- 5.3 Average salary by year. 2023 only contains January.
+-- Result: 1,664.33 in 2022 and 1,643.09 in 2023.
 SELECT
     STRFTIME('%Y', month_year) AS year,
     COUNT(DISTINCT month_year) AS months_in_data,
