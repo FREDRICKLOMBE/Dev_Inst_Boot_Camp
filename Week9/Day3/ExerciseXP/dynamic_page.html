@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dynamic page</title>
+</head>
+<body>
+  <h1 id="title">Welcome to my page</h1>
+  <p id="text">This text was written in the HTML file.</p>
+  <ul id="list">
+    <li>Python</li>
+    <li>SQL</li>
+  </ul>
+  <button id="button">Change the text</button>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("title").textContent = "This heading was changed by JavaScript";
+      const item = document.createElement("li");
+      item.textContent = "JavaScript (added by the script)";
+      document.getElementById("list").appendChild(item);
+    });
+    document.getElementById("button").addEventListener("click", () => {
+      document.getElementById("text").textContent = "You clicked the button!";
+    });
+  </script>
+</body>
+</html>
