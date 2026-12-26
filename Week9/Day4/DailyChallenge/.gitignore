@@ -1,0 +1,6 @@
+# The dataset is too large for GitHub. The notebook downloads it.
+data/
+*.zip
+*.csv
+*.csv.gz
+*.xlsx
